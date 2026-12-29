@@ -93,7 +93,7 @@ def session_info(): return jsonify(authenticated=bool(session.get('admin_id')), 
 def public_data():
     db=get_connection()
     try:
-        services=[dict(r) for r in db.execute('SELECT id,name,description,price_cents,duration_minutes,buffer_minutes FROM services WHERE is_active=1 ORDER BY sort_order,name')]
+        services=[dict(r) for r in db.execute('SELECT id,name,description,price_cents,duration_minutes,buffer_minutes,image FROM services WHERE is_active=1 ORDER BY sort_order,name')]
         settings=db.execute('SELECT is_open,closed_message FROM calendar_settings WHERE id=1').fetchone()
     finally: db.close()
     return jsonify(services=services, agenda_open=bool(settings['is_open']), closed_message=settings['closed_message'])
@@ -226,11 +226,14 @@ def save_service():
     try: price=int(round(float(d.get('price',-1))*100)); duration=int(d.get('duration',0)); active=1 if d.get('active',True) else 0
     except: return jsonify(error='Preço ou duração inválidos.'),400
     if len(name)<2 or price<0 or not 5<=duration<=1440: return jsonify(error='Preencha nome, preço e duração válidos.'),400
+    image=d.get('image')  # None = manter a foto atual; '' = remover
+    if image is not None and image!='' and not (isinstance(image,str) and len(image)<=300_000 and re.fullmatch(r'data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}',image)):
+        return jsonify(error='Imagem inválida ou grande demais.'),400
     db=get_connection()
     try:
         if d.get('id'):
-            db.execute('UPDATE services SET name=%s,description=%s,price_cents=%s,duration_minutes=%s,is_active=%s,updated_at=now_iso() WHERE id=%s',(name,desc,price,duration,active,int(d['id'])))
-        else: db.execute('INSERT INTO services(name,description,price_cents,duration_minutes,is_active) VALUES(%s,%s,%s,%s,%s)',(name,desc,price,duration,active))
+            db.execute('UPDATE services SET name=%s,description=%s,price_cents=%s,duration_minutes=%s,is_active=%s,image=COALESCE(%s,image),updated_at=now_iso() WHERE id=%s',(name,desc,price,duration,active,image,int(d['id'])))
+        else: db.execute('INSERT INTO services(name,description,price_cents,duration_minutes,is_active,image) VALUES(%s,%s,%s,%s,%s,%s)',(name,desc,price,duration,active,image or ''))
         return jsonify(ok=True)
     finally: db.close()
 
