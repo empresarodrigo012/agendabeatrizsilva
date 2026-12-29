@@ -18,7 +18,7 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get('COOKIE_SECURE', '1') == '1',
     MAX_CONTENT_LENGTH=1 * 1024 * 1024,
 )
-BUSINESS_WHATSAPP = re.sub(r'\D', '', os.environ.get('BUSINESS_WHATSAPP', '5575988930919'))
+BUSINESS_WHATSAPP = re.sub(r'\D', '', os.environ.get('BUSINESS_WHATSAPP', '5575921406461'))
 
 @app.after_request
 def security_headers(response):
