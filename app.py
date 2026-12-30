@@ -168,7 +168,7 @@ def create_booking():
             bid=cur.fetchone()['id']
             booking={'id':bid,'name':name,'phone':phone,'service_name':service['name'],'date':day.isoformat(),'start':data['start'],'end':end,'price_cents':service['price_cents']}
     except psycopg.IntegrityError: return jsonify(error='Não foi possível registrar. Atualize os horários e tente novamente.'),409
-        msg=f"Olá! Gostaria de confirmar um horário com Beatriz Silva. 💄\n\nNome: {name}\nTelefone: {phone}\nServiço: {booking['service_name']}\nData: {day.strftime('%d/%m/%Y')}\nHorário: {booking['start']}"
+    msg=f"Olá! Gostaria de confirmar um horário com Beatriz Silva. 💄\n\nNome: {name}\nTelefone: {phone}\nServiço: {booking['service_name']}\nData: {day.strftime('%d/%m/%Y')}\nHorário: {booking['start']}"
     wa=f"https://wa.me/{BUSINESS_WHATSAPP}?text={quote(msg)}"
     return jsonify(ok=True,booking=booking,whatsapp_url=wa)
 
