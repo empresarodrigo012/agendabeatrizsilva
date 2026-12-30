@@ -101,3 +101,4 @@ footer{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:
  .tabs button{font-size:.88rem;padding:8px 12px}
  .card{padding:18px}
 }
+.btn.whats { background: #128c7e; border-color: #128c7e; color: #fff; }
